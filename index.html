@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Tournaments - Championship Series</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .cta-button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        /* Tournament Cards */
+        .tournaments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .tournament-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .tournament-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .tournament-card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .tournament-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .status {
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status.active {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .status.upcoming {
+            background: #f39c12;
+            color: white;
+        }
+
+        .status.completed {
+            background: #95a5a6;
+            color: white;
+        }
+
+        /* Bracket Visualization */
+        .bracket-container {
+            overflow-x: auto;
+            padding: 2rem 0;
+        }
+
+        .bracket {
+            display: flex;
+            gap: 4rem;
+            min-width: 800px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bracket-round {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+
+        .bracket-round h4 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .match {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .match:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .player {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .player:last-child {
+            border-bottom: none;
+        }
+
+        .player.winner {
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr;
+            gap: 1rem;
+            font-weight: bold;
+        }
+
+        .leaderboard-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s ease;
+        }
+
+        .leaderboard-row:hover {
+            background: #f8f9fa;
+        }
+
+        .rank {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .rank.gold {
+            color: #f39c12;
+        }
+
+        .rank.silver {
+            color: #95a5a6;
+        }
+
+        .rank.bronze {
+            color: #e67e22;
+        }
+
+        /* Registration Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .tournaments-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bracket {
+                gap: 2rem;
+            }
+
+            .leaderboard-header,
+            .leaderboard-row {
+                grid-template-columns: 0.5fr 2fr 1fr 1fr;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🏆 Elite Tournaments</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#tournaments">Tournaments</a></li>
+                <li><a href="#bracket">Bracket</a></li>
+                <li><a href="#leaderboard">Leaderboard</a></li>
+                <li><a href="#register">Register</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="hero" id="home">
+        <h1>Championship Series 2024</h1>
+        <p>Experience the thrill of competitive gaming at its finest</p>
+        <a href="#register" class="cta-button">Join Tournament</a>
+    </div>
+
+    <div class="container">
+        <!-- Active Tournaments -->
+        <div class="section" id="tournaments">
+            <h2>Active Tournaments</h2>
+            <div class="tournaments-grid">
+                <div class="tournament-card">
+                    <h3>Spring Championship</h3>
+                    <div class="tournament-info">
+                        <span>📅 Mar 15-20</span>
+                        <span>👥 32 Players</span>
+                        <span>💰 $10,000</span>
+                    </div>
+                    <div class="status active">Active</div>
+                </div>
+                <div class="tournament-card">
+                    <h3>Summer League</h3>
+                    <div class="tournament-info">
+                        <span>📅 Jun 1-15</span>
+                        <span>👥 64 Players</span>
+                        <span>💰 $25,000</span>
+                    </div>
+                    <div class="status upcoming">Upcoming</div>
+                </div>
+                <div class="tournament-card">
+                    <h3>Winter Masters</h3>
+                    <div class="tournament-info">
+                        <span>📅 Dec 10-15</span>
+                        <span>👥 16 Players</span>
+                        <span>💰 $50,000</span>
+                    </div>
+                    <div class="status completed">Completed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tournament Bracket -->
+        <div class="section" id="bracket">
+            <h2>Tournament Bracket</h2>
+            <div class="bracket-container">
+                <div class="bracket">
+                    <div class="bracket-round">
+                        <h4>Quarter Finals</h4>
+                        <div class="match">
+                            <div class="player winner">Player A <span>3</span></div>
+                            <div class="player">Player B <span>1</span></div>
+                        </div>
+                        <div class="match">
+                            <div class="player">Player C <span>2</span></div>
+                            <div class="player winner">Player D <span>3</span></div>
+                        </div>
+                        <div class="match">
+                            <div class="player winner">Player E <span>3</span></div>
+                            <div class="player">Player F <span>0</span></div>
+                        </div>
+                        <div class="match">
+                            <div class="player">Player G <span>1</span></div>
+                            <div class="player winner">Player H <span>3</span></div>
+                        </div>
+                    </div>
+                    <div class="bracket-round">
+                        <h4>Semi Finals</h4>
+                        <div class="match">
+                            <div class="player winner">Player A <span>3</span></div>
+                            <div class="player">Player D <span>2</span></div>
+                        </div>
+                        <div class="match">
+                            <div class="player">Player E <span>1</span></div>
+                            <div class="player winner">Player H <span>3</span></div>
+                        </div>
+                    </div>
+                    <div class="bracket-round">
+                        <h4>Finals</h4>
+                        <div class="match">
+                            <div class="player">Player A <span>2</span></div>
+                            <div class="player winner">Player H <span>3</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="section" id="leaderboard">
+            <h2>Leaderboard</h2>
+            <div class="leaderboard">
+                <div class="leaderboard-header">
+                    <span>Rank</span>
+                    <span>Player</span>
+                    <span>Wins</span>
+                    <span>Points</span>
+                </div>
+                <div class="leaderboard-row">
+                    <span class="rank gold">🥇 1</span>
+                    <span>Player H</span>
+                    <span>12</span>
+                    <span>2,450</span>
+                </div>
+                <div class="leaderboard-row">
+                    <span class="rank silver">🥈 2</span>
+                    <span>Player A</span>
+                    <span>10</span>
+                    <span>2,200</span>
+                </div>
+                <div class="leaderboard-row">
+                    <span class="rank bronze">🥉 3</span>
+                    <span>Player E</span>
+                    <span>8</span>
+                    <span>1,980</span>
+                </div>
+                <div class="leaderboard-row">
+                    <span class="rank">4</span>
+                    <span>Player D</span>
+                    <span>7</span>
+                    <span>1,750</span>
+                </div>
+                <div class="leaderboard-row">
+                    <span class="rank">5</span>
+                    <span>Player C</span>
+                    <span>6</span>
+                    <span>1,600</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="section" id="register">
+            <h2>Tournament Registration</h2>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="playerName">Player Name</label>
+                    <input type="text" id="playerName" name="playerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="tournament">Select Tournament</label>
+                    <select id="tournament" name="tournament" required>
+                        <option value="">Choose a tournament</option>
+                        <option value="spring">Spring Championship</option>
+                        <option value="summer">Summer League</option>
+                        <option value="winter">Winter Masters</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="experience">Experience Level</label>
+                    <select id="experience" name="experience" required>
+                        <option value="">Select level</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                        <option value="professional">Professional</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">Register Now</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Elite Tournaments. All rights reserved. | Designed for champions, by champions.</p>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Form submission handler
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const playerName = formData.get('playerName');
+            const tournament = formData.get('tournament');
+            
+            // Simulate registration success
+            alert(`🎉 Registration successful!\n\nWelcome ${playerName}!\nYou've been registered for the ${tournament} tournament.\n\nCheck your email for confirmation details.`);
+            
+            // Reset form
+            this.reset();
+            
+            // Add visual feedback
+            const submitBtn = document.querySelector('.submit-btn');
+            submitBtn.style.background = '#2ecc71';
+            submitBtn.textContent = 'Registration Complete!';
+            
+            setTimeout(() => {
+                submitBtn.style.background = 'linear-gradient(45deg, #667eea, #764ba2)';
+                submitBtn.textContent = 'Register Now';
+            }, 3000);
+        });
+
+        // Add interactive hover effects for tournament cards
+        document.querySelectorAll('.tournament-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Animate bracket matches on load
+        window.addEventListener('load', function() {
+            const matches = document.querySelectorAll('.match');
+            matches.forEach((match, index) => {
+                setTimeout(() => {
+                    match.style.opacity = '0';
+                    match.style.transform = 'translateY(20px)';
+                    match.style.transition = 'all 0.5s ease';
+                    
+                    setTimeout(() => {
+                        match.style.opacity = '1';
+                        match.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 200);
+            });
+        });
+
+        // Add dynamic counter animation for leaderboard points
+        function animateCounters() {
+            const counters = document.querySelectorAll('.leaderboard-row span:last-child');
+            
+            counters.forEach(counter => {
+                const target = parseInt(counter.textContent.replace(',', ''));
+                let current = 0;
+                const increment = target / 50;
+                
+                const updateCounter = () => {
+                    if (current < target) {
+                        current += increment;
+                        counter.textContent = Math.floor(current).toLocaleString();
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target.toLocaleString();
+                    }
+                };
+                
+                updateCounter();
+            });
+        }
+
+        // Trigger counter animation when leaderboard section is in view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.target.id === 'leaderboard') {
+                    animateCounters();
+                    observer.unobserve(entry.target);
+                }
+            });
+        });
+
+        observer.observe(document.getElementById('leaderboard'));
+
+        // Add particle effect on CTA button hover
+        document.querySelector('.cta-button').addEventListener('mouseenter', function() {
+            this.style.boxShadow = '0 15px 35px rgba(255, 107, 107, 0.4)';
+            this.style.transform = 'translateY(-5px) scale(1.05)';
+        });
+
+        document.querySelector('.cta-button').addEventListener('mouseleave', function() {
+            this.style.boxShadow = 'none';
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    </script>
+</body>
+</html>
